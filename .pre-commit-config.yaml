@@ -1,0 +1,57 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # task.py and TASK.md were given as is: the fixers must not touch them
+      - id: trailing-whitespace
+        exclude: ^(task\.py|TASK\.md)$
+      - id: end-of-file-fixer
+        exclude: ^(task\.py|TASK\.md)$
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: forbid-secrets-and-logs
+        name: forbid .env files and raw session logs
+        entry: Never commit .env files or *.jsonl logs
+        language: fail
+        files: (^|/)\.env(\..+)?$|\.jsonl$
+        exclude: (^|/)\.env\.example$
+
+      # These run through uv so that tool versions come from uv.lock
+      - id: uv-lock
+        name: uv.lock is up to date
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+      # Checks the whole project: the file list comes from [tool.mypy]
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy
+        language: system
+        types_or: [python, pyi, toml]
+        pass_filenames: false
