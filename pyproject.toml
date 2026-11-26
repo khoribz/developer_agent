@@ -4,9 +4,13 @@ version = "0.1.0"
 description = "Coding-agent harness with dynamic skill loading and context compaction"
 requires-python = ">=3.14"
 dependencies = [
+    "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
 ]
+
+[project.scripts]
+developer-agent = "developer_agent.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -20,7 +24,7 @@ line-length = 100
 # task.py is the original agent and stays as it was given
 extend-exclude = ["task.py"]
 # First-party import roots
-src = [".", "src", "scripts"]
+src = [".", "src", "scripts", "tests"]
 
 [tool.ruff.lint]
 # E/F: errors, I: imports, UP: modern syntax, B: bug risks, S: security (bandit)
@@ -29,12 +33,13 @@ select = ["E", "F", "I", "UP", "B", "S"]
 [tool.ruff.lint.per-file-ignores]
 # pytest relies on plain assert
 "tests/**" = ["S101"]
+"bench/**/test_*.py" = ["S101"]
 
 [tool.mypy]
 python_version = "3.14"
 strict = true
 files = ["src", "scripts", "tests"]
-mypy_path = ["src", "scripts", "."]
+mypy_path = ["src", "scripts", "tests", "."]
 explicit_package_bases = true
 
 # task.py is the original agent: tests import it, but it is not type-checked

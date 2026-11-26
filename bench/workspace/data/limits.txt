@@ -1,0 +1,5 @@
+# Monthly limits
+food: 200.00
+entertainment: 20.00
+health: 39.00
+housing: 1,000.00
